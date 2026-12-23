@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-18T15:08:53Z",
+  "generated_at": "2026-12-23T13:08:55Z",
   "source_pages": [
     "https://ens.dk/en/energy-sources/monthly-and-yearly-production"
   ],
@@ -1285,6 +1285,18 @@
       "retrieved_at": "2026-11-18T15:08:55Z",
       "error": null,
       "records": 15
+    },
+    {
+      "url": "https://ens.dk/media/8979/download",
+      "year": 2026,
+      "month": 11,
+      "format": "pdf",
+      "unit_system": "si",
+      "link_text": "November 2026",
+      "status": "failed",
+      "retrieved_at": null,
+      "error": "2026-11: pdfplumber extracted no tables from monthly_2026_11_8979_download",
+      "records": 0
     }
   ]
 }
