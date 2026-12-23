@@ -11,6 +11,8 @@ on whitespace alignment, several extraction strategies are tried and every
 resulting table becomes a candidate; the table that yields the most oil/gas/water
 records wins. Inspect the raw extraction first with ``--dump``.
 
+Reports published as page images (no text layer) go through ``ocr_monthly_pdf``.
+
 Standalone use:
 
     python scripts/parse_monthly_pdf.py --dump --file report.pdf
@@ -27,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import common as C  # noqa: E402
 import monthly_common as M  # noqa: E402
+import ocr_monthly_pdf as OCR  # noqa: E402
 
 # pdfplumber table-extraction strategies, tried in order. "lines" reads ruled
 # tables; the "text" strategy handles borderless, whitespace-aligned tables.
@@ -88,7 +91,11 @@ def extract_all_tables(path: Path) -> list[list[list[str]]]:
 
 def parse_pdf(path: Path, year: int, month: int, source_url: str) -> list[dict]:
     """Parse a monthly PDF report into records (raises on unknown structure)."""
-    candidates = extract_all_tables(path)
+    if OCR.is_image_only(path):
+        C.info(f"{year}-{month:02d} PDF: no text layer, reading the page images")
+        candidates = [OCR.ocr_rows(path, year, month)]
+    else:
+        candidates = extract_all_tables(path)
     if not candidates:
         raise C.SourceFormatError(
             f"{year}-{month:02d}: pdfplumber extracted no tables from {path.name}"

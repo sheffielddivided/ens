@@ -109,6 +109,13 @@ bytter rekkefølge eller at layout endres over årene. Hvis en kilde ikke lar se
 tolke, feiler parseren med `SourceFormatError` og en beskrivende melding –
 aldri stille skriving av tvilsomme data.
 
+**Rapporter uten tekstlag.** Fra november 2026 har ENS publisert PDF-er der
+sidene er bilder. `scripts/ocr_monthly_pdf.py` leser dem: sifrene sammenlignes
+med kjente sifferbilder (`scripts/ocr_glyphs.json`), og etikettene leses med
+Tesseract (`apt-get install tesseract-ocr`). Måneden godtas bare når rapportens
+egen måned, totaler, døgnsnitt og «This year» stemmer med de leste tallene;
+ellers markeres den `"failed"`.
+
 ## Datamodell
 
 Konsekvente feltnavn og SI-enheter overalt. Feltnavn normaliseres til en stabil

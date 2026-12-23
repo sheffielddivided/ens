@@ -1293,10 +1293,10 @@
       "format": "pdf",
       "unit_system": "si",
       "link_text": "November 2026",
-      "status": "failed",
-      "retrieved_at": null,
-      "error": "2026-11: pdfplumber extracted no tables from monthly_2026_11_8979_download",
-      "records": 0
+      "status": "ok",
+      "retrieved_at": "2026-12-23T15:30:20Z",
+      "error": null,
+      "records": 15
     }
   ]
 }
