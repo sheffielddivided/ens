@@ -32,6 +32,7 @@ numbers and commit both together.
 | `monthly_v2.html` | synthetic | Reordered-columns / colspan HTML report |
 | `monthly_real_2018_01.htm` | **real** | Real ENS HTML report (stacked blocks, cp1252) |
 | `monthly_real_2024_01.pdf` | **real** | Real ENS PDF report (stacked blocks, split tables) |
+| `monthly_real_2026_11.pdf` | **real** | Real ENS PDF report published as page images (no text layer) |
 | `monthly.pdf` | synthetic | Simple PDF report (`make_pdf_fixture.py`) |
 | `yearly.xlsx` | synthetic | Simple per-measure-sheet workbook (`make_xlsx_fixture.py`) |
 

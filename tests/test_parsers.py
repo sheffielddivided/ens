@@ -9,6 +9,7 @@ exercise the parsing logic.
 
 from __future__ import annotations
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -395,6 +396,52 @@ class TestMonthlyPDF:
             for m in C.CORE_MEASURES:
                 if m in r:
                     assert 0 <= r[m] < 100000
+
+    @pytest.mark.skipif(shutil.which("tesseract") is None, reason="needs tesseract")
+    def test_real_image_only_pdf_report(self):
+        """A real ENS report whose pages are pictures without a text layer."""
+        import parse_monthly_pdf as P
+
+        recs = P.parse_pdf(FIXTURES / "monthly_real_2026_11.pdf", 2026, 11, "x")
+        by = {r["field"]: r for r in recs}
+        assert len(recs) == 15
+        assert (by["dan"]["oil"], by["dan"]["gas"], by["dan"]["water"]) == (65.3, 16.2, 771.4)
+        assert (by["siri"]["oil"], by["siri"]["gas"], by["siri"]["water"]) == (5.5, 1.3, 170.1)
+        assert by["solsort"]["water"] == 80.0
+        assert "rolf" not in by and "fuel" not in by
+
+    @staticmethod
+    def _ocr_rows(**change):
+        rows = []
+        for title in ("Oil, M m3", "Gas, MM Nm3", "Water, M m3"):
+            rows += [[title, "November 2026", "", "", "", ""],
+                     ["Field", "Monthly", "", "", "", ""],
+                     ["Dan", "60.0", "2.0", "2.0", "2.0", "600.0"],
+                     ["Gorm", "30.0", "1.0", "1.0", "1.0", "300.0"],
+                     ["Total", "90.0", "3.0", "3.0", "3.0", "900.0"]]
+        for (r, c), v in change.get("cells", {}).items():
+            rows[r][c] = v
+        return rows
+
+    def test_ocr_checks_accept_consistent_report(self):
+        import ocr_monthly_pdf as O
+
+        O._check_blocks(self._ocr_rows(), 2026, 11, {"dan", "gorm"})
+
+    @pytest.mark.parametrize("cells", [
+        {(2, 1): "90.0"},              # misread digit: daily average and total
+        {(2, 1): "61.0"},              # small misread: total
+        {(2, 5): "900.0"},             # year-to-date total
+        {(2, 0): "Dam"},               # unknown field name
+        {(0, 1): "October 2026"},      # wrong month
+        {(4, 0): "Gorm"},              # no Total row
+    ])
+    def test_ocr_checks_reject_inconsistent_report(self, cells):
+        import common as C
+        import ocr_monthly_pdf as O
+
+        with pytest.raises(C.SourceFormatError):
+            O._check_blocks(self._ocr_rows(cells=cells), 2026, 11, {"dan", "gorm"})
 
     def test_real_stacked_pdf_report(self):
         """A real ENS PDF report: pdfplumber splits the stacked blocks across
